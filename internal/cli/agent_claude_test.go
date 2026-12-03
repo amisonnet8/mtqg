@@ -10,8 +10,8 @@ import (
 func TestInitAgent(t *testing.T) {
 	t.Run("unknown agent is a usage error", func(t *testing.T) {
 		h := newHarness(t)
-		code, out, errOut := h.run("init", "--agent", "codex")
-		if code != exitUsage || out != "" || !strings.Contains(errOut, "codex") {
+		code, out, errOut := h.run("init", "--agent", "unknown-agent")
+		if code != exitUsage || out != "" || !strings.Contains(errOut, "unknown-agent") {
 			t.Fatalf("code = %d, out = %q, stderr = %q", code, out, errOut)
 		}
 		if _, err := os.Stat(filepath.Join(h.root, ".mtqg")); err == nil {

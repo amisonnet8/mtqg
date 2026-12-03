@@ -35,11 +35,12 @@ var kinds = []kindSpec{
 // table instead of having their own list.
 var hookEvents = map[string][]string{
 	"claude-code": {"session-start", "stop"},
+	"codex":       {"session-start", "stop"},
 }
 
 // initAgents is the agents "mtqg init --agent" accepts, in a fixed order (for
 // help and error messages).
-var initAgents = []string{"claude-code"}
+var initAgents = []string{"claude-code", "codex"}
 
 // What a command takes after its name.
 type argMode int
@@ -161,7 +162,7 @@ func init() {
 		{kind: "rule", name: "add", usage: "mtqg rule add <text>", summary: "Record a rule", args: argsText, run: runAddRule},
 		{kind: "rule", name: "list", usage: "mtqg rule list", summary: "List the rules", args: argsNone, run: runListRules},
 
-		{name: "init", usage: "mtqg init [--agent claude-code] [-n]", summary: "Create .mtqg/ in this repository, optionally wiring up an agent (-n: only report)", args: argsNone, dryRun: true, values: []string{"--agent"}, run: runInit},
+		{name: "init", usage: "mtqg init [--agent claude-code|codex] [-n]", summary: "Create .mtqg/ in this repository, optionally wiring up an agent (-n: only report)", args: argsNone, dryRun: true, values: []string{"--agent"}, run: runInit},
 		{name: "status", usage: "mtqg status", summary: "Show what is open and what is not committed", args: argsNone, run: runStatus},
 		{name: "version", usage: "mtqg version", summary: "Show the version of mtqg and of the repository's format", args: argsNone, run: runVersion},
 		{name: "upgrade", usage: "mtqg upgrade [-n]", summary: "Raise the repository's format version (-n: only report)", args: argsNone, dryRun: true, run: runUpgrade},

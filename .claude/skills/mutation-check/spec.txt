@@ -111,10 +111,15 @@ log --events: 削除した記録を連れ戻さない | internal/cli/log.go | so
 log --events: 削除済みの印を付けない | internal/cli/log.go | recs[i].Deleted = state.Hidden(r) | recs[i].Deleted = false
 log --events: --before に削除済みの ID を使えない | internal/cli/log.go | rec, err = state.ResolveAny(v) | rec, err = state.Resolve(v)
 log --events: --before のあとは見える記録だけにする | internal/cli/log.go | source = state.EveryBefore(rec) | source = state.Before(rec)
-フック: stop_hook_active を見ない | internal/cli/hook_claude.go | if in.StopHookActive || in.SessionID == "" { | if in.SessionID == "" {
-フック: 促したことをセッションに書き戻さない | internal/cli/hook_claude.go | session.Prompted = true⏎⇥if err := j.WriteSession(in.SessionID, session); err != nil { | session.Prompted = true⏎⇥if err := error(nil); err != nil {
-フック: session-start が既にあるセッションを上書きする（compact で開始時の状態を忘れる） | internal/cli/hook_claude.go | if _, already := j.ReadSession(in.SessionID); !already { | if true {
-フック: session-start が --max-tokens を使わない | internal/cli/hook_claude.go | c.contextDocument(budget) | c.contextDocument(defaultContextTokens)
+フック: stop_hook_active を見ない | internal/cli/hook_adapter.go | if in.StopHookActive || in.SessionID == "" { | if in.SessionID == "" {
+フック: 促したことをセッションに書き戻さない | internal/cli/hook_adapter.go | return j.MarkSessionPrompted(in.SessionID) | return true
+フック: session-start が既にあるセッションを上書きする（compact で開始時の状態を忘れる） | internal/cli/hook_adapter.go | if _, already := j.ReadSession(in.SessionID); !already {⏎⇥⇥⇥root := j.Location().Root⏎⇥⇥⇥head, _ := journal.GitHead(root)⏎⇥⇥⇥digest, _ := journal.GitStatusDigest(root)⏎⇥⇥⇥j.StartSession | {⏎⇥⇥⇥root := j.Location().Root⏎⇥⇥⇥head, _ := journal.GitHead(root)⏎⇥⇥⇥digest, _ := journal.GitStatusDigest(root)⏎⇥⇥⇥_ = j.WriteSession
+フック: session-start が --max-tokens を使わない | internal/cli/hook_adapter.go | c.contextDocument(budget) | c.contextDocument(defaultContextTokens)
+Codex フック: SessionStart のイベント名を誤る | internal/cli/hook_adapter.go | Event: "SessionStart", Context: context | Event: "Stop", Context: context
+Codex フック: 促さない Stop で JSON を返さない | internal/cli/hook_adapter.go | } else if agent == "codex" { | } else if agent == "claude-code" {
+Codex 初期化: フックを二重に追加する | internal/cli/agent_codex.go | if found { | if found && len(groups) == 0 {
+Codex 初期化: 既存の MCP サーバーを無視する | internal/cli/agent_codex.go | if _, exists := servers["mtqg"]; exists { | if _, exists := servers["mtqg"]; !exists {
+Codex 初期化: 閉じたインラインテーブルを別の表から拡張する | internal/cli/agent_codex.go | if offset, inline := codexInlineServers(input); inline { | if offset, inline := codexInlineServers(input); !inline {
 フック: stop に付けた --max-tokens を断らない | internal/cli/hook.go | given && event != "session-start" | given && event == ""
 フック: 誤った --max-tokens を断らない | internal/cli/hook.go | budget, ok := c.maxTokens()⏎⇥if !ok { | budget, ok := c.maxTokens()⏎⇥if false && !ok {
 show: 2つ目以降のIDを見ない | internal/cli/show.go | for _, word := range c.inv.words { | for _, word := range c.inv.words[:1] {

@@ -21,6 +21,32 @@ func openTestJournal(t *testing.T) *Journal {
 	return j
 }
 
+func TestMarkSessionPromptedOnce(t *testing.T) {
+	j := openTestJournal(t)
+	j.StartSession("s1", Session{Head: "first"})
+	j.StartSession("s1", Session{Head: "second"})
+	const calls = 8
+	start := make(chan struct{})
+	results := make(chan bool, calls)
+	for range calls {
+		go func() {
+			<-start
+			results <- j.MarkSessionPrompted("s1")
+		}()
+	}
+	close(start)
+	prompts := 0
+	for range calls {
+		if <-results {
+			prompts++
+		}
+	}
+	saved, ok := j.ReadSession("s1")
+	if prompts != 1 || !ok || !saved.Prompted || saved.Head != "first" {
+		t.Fatalf("prompts = %d, saved = %+v, ok = %t", prompts, saved, ok)
+	}
+}
+
 func TestSessionReadWrite(t *testing.T) {
 	t.Run("nothing yet is not found, not an error", func(t *testing.T) {
 		j := openTestJournal(t)

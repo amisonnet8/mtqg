@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"crypto/rand"
 	"encoding/json/jsontext"
 	jsonv2 "encoding/json/v2"
 	"errors"
@@ -247,12 +248,20 @@ func writeRootFile(root *os.Root, path string, original []byte, existed bool, ou
 	if dryRun {
 		return agentFileResult{path: path, status: status}, nil
 	}
+	mode := fs.FileMode(0o644)
+	if existed {
+		info, err := root.Stat(path)
+		if err != nil {
+			return agentFileResult{}, fmt.Errorf("cli: %w", err)
+		}
+		mode = info.Mode().Perm()
+	}
 	if dir := filepath.Dir(path); dir != "." {
 		if err := root.MkdirAll(dir, 0o750); err != nil {
 			return agentFileResult{}, fmt.Errorf("cli: %w", err)
 		}
 	}
-	if err := writeFileAtomic(root, path, out); err != nil {
+	if err := writeFileAtomic(root, path, out, mode); err != nil {
 		return agentFileResult{}, err
 	}
 	return agentFileResult{path: path, status: status}, nil
@@ -260,11 +269,9 @@ func writeRootFile(root *os.Root, path string, original []byte, existed bool, ou
 
 // writeFileAtomic writes data to a fresh file next to path and puts it in
 // place of path, so that a reader (or a crash) never sees a half-written file.
-func writeFileAtomic(root *os.Root, path string, data []byte) error {
-	tmp := path + ".tmp"
-	_ = root.Remove(tmp) // a leftover from a write that crashed earlier
-
-	f, err := root.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o644)
+func writeFileAtomic(root *os.Root, path string, data []byte, mode fs.FileMode) error {
+	tmp := path + "." + rand.Text() + ".tmp"
+	f, err := root.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
 	if err != nil {
 		return fmt.Errorf("cli: %w", err)
 	}

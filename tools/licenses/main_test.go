@@ -72,6 +72,7 @@ func TestRun(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []string{
+		"github.com/BurntSushi/toml/COPYING",
 		"github.com/google/jsonschema-go/LICENSE",
 		"github.com/modelcontextprotocol/go-sdk/LICENSE",
 		"github.com/segmentio/asm/LICENSE",

@@ -16,7 +16,7 @@ import "slices"
 // budget unchanged with nothing to say so. Once the command line is right, hook never fails
 // the agent's turn: a journal that cannot be opened, input mtqg cannot parse,
 // or git being unavailable are all quietly nothing to report, with exit code 0
-// (see hookClaudeCode). Unlike every other command, hook does not use exit
+// (see runAgentHook). Unlike every other command, hook does not use exit
 // code 1.
 func runHook(c *ctx) int {
 	words := c.inv.words
@@ -41,10 +41,5 @@ func runHook(c *ctx) int {
 	if !ok {
 		return c.usageFailure(msgBadMaxTokens(c.inv.values["--max-tokens"]))
 	}
-	switch agent {
-	case "claude-code":
-		return c.hookClaudeCode(event, budget)
-	default:
-		return c.usageFailure(msgUnknownAgent(agent, initAgents))
-	}
+	return c.runAgentHook(agent, event, budget)
 }

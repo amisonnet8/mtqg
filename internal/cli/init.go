@@ -31,11 +31,14 @@ func runInit(c *ctx) int {
 	}
 
 	var files []agentFileResult
-	if agent == "claude-code" {
+	switch agent {
+	case "claude-code":
 		files, err = wireClaudeCode(loc.Root, c.inv.dryRun)
-		if err != nil {
-			return c.fail(err)
-		}
+	case "codex":
+		files, err = wireCodex(loc.Root, c.inv.dryRun)
+	}
+	if err != nil {
+		return c.fail(err)
 	}
 
 	if c.inv.json {

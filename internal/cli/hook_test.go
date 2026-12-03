@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -26,8 +27,8 @@ func TestHookUsage(t *testing.T) {
 		}
 	})
 	t.Run("unknown agent", func(t *testing.T) {
-		code, _, errOut := h.run("hook", "codex", "stop")
-		if code != exitUsage || !strings.Contains(errOut, "codex") {
+		code, _, errOut := h.run("hook", "unknown-agent", "stop")
+		if code != exitUsage || !strings.Contains(errOut, "unknown-agent") {
 			t.Fatalf("code = %d, stderr = %q", code, errOut)
 		}
 	})
@@ -55,6 +56,60 @@ func TestHookUsage(t *testing.T) {
 			t.Fatalf("code = %d, out = %q, stderr = %q", code, out, errOut)
 		}
 	})
+}
+
+func TestHookCodex(t *testing.T) {
+	h := initialized(t)
+	payload, err := json.Marshal(map[string]any{
+		"session_id": "codex-session", "cwd": h.root,
+		"transcript_path": nil, "hook_event_name": "SessionStart",
+		"model": "codex", "permission_mode": "default", "source": "startup",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.stdin = string(payload)
+	out := mustRun(h, "hook", "codex", "session-start", "--max-tokens", "0")
+	var start struct {
+		Output struct {
+			Event   string `json:"hookEventName"`
+			Context string `json:"additionalContext"`
+		} `json:"hookSpecificOutput"`
+	}
+	if err := json.Unmarshal([]byte(out), &start); err != nil {
+		t.Fatal(err)
+	}
+	if start.Output.Event != "SessionStart" || start.Output.Context != mustRun(h, "context", "--max-tokens", "0") {
+		t.Fatalf("session-start output = %s", out)
+	}
+
+	stop := func(input string) string {
+		t.Helper()
+		h.stdin = input
+		return mustRun(h, "hook", "codex", "stop")
+	}
+	normal := `{"session_id":"codex-session","hook_event_name":"Stop","stop_hook_active":false,"turn_id":"t1"}`
+	if got := stop(normal); got != "{}\n" {
+		t.Fatalf("stop without changes = %q", got)
+	}
+	if err := os.WriteFile(filepath.Join(h.root, "changed"), []byte("work"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got := stop(`{"session_id":"codex-session","stop_hook_active":true}`); got != "{}\n" {
+		t.Fatalf("active stop = %q", got)
+	}
+	var block map[string]string
+	if got := stop(normal); json.Unmarshal([]byte(got), &block) != nil || block["decision"] != "block" || !strings.HasPrefix(block["reason"], "Before ending: record with mtqg ") {
+		t.Fatalf("first stop with changes = %q", got)
+	}
+	if got := stop(normal); got != "{}\n" {
+		t.Fatalf("repeated stop = %q", got)
+	}
+	h.stdin = "bad input"
+	code, got, _ := h.run("hook", "codex", "stop")
+	if code != exitOK || got != "{}\n" {
+		t.Fatalf("bad input: exit = %d, stop output = %q", code, got)
+	}
 }
 
 func TestHookClaudeCodeSessionStart(t *testing.T) {

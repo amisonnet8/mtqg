@@ -41,7 +41,7 @@ mtqg自身が出す文言は英語。記録の中身は書いたとおりに表�
 | `mtqg context [--max-tokens N]` | AIエージェント向けの要約 |
 | `mtqg format [--mark] [ファイル]` | 任意のテキストに含まれるイベント行を整形して表示する |
 | `mtqg archive <開始>..<終了> [-n]` | 期間内の項目を視界から外す（`-n`：報告だけ） |
-| `mtqg init [--agent claude-code] [-n]` | `.mtqg/`を作る。合わせてエージェントのフックも配線できる（`-n`：報告だけ） |
+| `mtqg init [--agent claude-code\|codex] [-n]` | `.mtqg/`を作る。合わせてエージェントのフックも配線できる（`-n`：報告だけ） |
 | `mtqg hook <agent> <event> [--max-tokens N]` | エージェントのフックのイベントを1つ実行する。エージェント自身の設定から呼ばれるもので、手で打つものではない。[エージェントのフック](#エージェントのフック)を参照 |
 | `mtqg mcp` | AIエージェント向けに、標準入出力でMCPサーバーを動かす。[MCPサーバー](#mcpサーバー)を参照 |
 | `mtqg version` | mtqgのバージョンと、リポジトリの形式のバージョンを表示する |
@@ -220,7 +220,7 @@ No .mtqg/ found. Run `mtqg init` (will be created at /home/me/sample-parser)
 ## init
 
 ```
-mtqg init [--agent claude-code] [-n]
+mtqg init [--agent claude-code|codex] [-n]
 ```
 
 - 同じように上にたどる。リポジトリのルート（`.git`）で、どこで実行したかに関係なく、`.git`の隣に`.mtqg/`を作る
@@ -243,6 +243,10 @@ Commit it to share the records.
 - `.mcp.json`に、`mtqg mcp`を呼ぶ`mcpServers.mtqg`を足す（[MCPサーバー](#mcpサーバー)参照）。既に`mcpServers.mtqg`があれば、中身を問わずそのまま残す
 - `CLAUDE.md`に、`mtqg context`と`.mtqg/SCHEMA.md`を指す1行を、まだ無ければ足す。`CLAUDE.md`が無ければ作る
 - 各ファイルは`Created:`・`Updated:`・`Unchanged:`のいずれかで報告する
+
+**`--agent codex`** は、`.codex/hooks.json` に `SessionStart` と `Stop` のコマンドフック、`.codex/config.toml` に `mcp_servers.mtqg` を足す。MCP サーバーは `MTQG_AUTHOR_KIND=ai`・`MTQG_AUTHOR_NAME=codex` で `mtqg mcp` を起動する。既存のフック・設定・mtqg サーバーは保持し、再実行しても同じコマンドやサーバーを足さない。設定が不正なら、どちらの Codex 設定ファイルも書き込む前に報告する。`AGENTS.md` はそのまま使う。プロジェクトとフックの信頼は Codex が管理する。
+
+`mcp_servers` がインラインテーブルなら、その中に同じ形式で追加する。
 
 <!-- mtqg:example repo=none path=/home/me/sample-parser -->
 ```
@@ -1170,7 +1174,7 @@ mtqg hook <agent> <event> [--max-tokens N]
   mtqg hook claude-code session-start --max-tokens 4000
   ```
 
-今のところ唯一のエージェントは`claude-code`で、2つのイベントがある。
+`claude-code`・`codex`は、どちらも2つのイベントに対応する。
 
 - **`session-start`**：入力から`session_id`と`cwd`を読む。`cwd`から`.mtqg/`が見つからなければ何も出さない。見つかれば、今のリポジトリの様子（`HEAD`が指すコミット、`.mtqg/`自身を除く作業ツリーのダイジェスト）をこのセッションの下に覚え、`mtqg context`と同じ文章（同じ`--max-tokens`で）をエージェントが読めるよう出力する。
 - **`stop`**：入力から`session_id`・`cwd`・`stop_hook_active`を読む。次のすべてが揃わない限り何も言わない：そのセッションが`session-start`で見たものであること、`stop_hook_active`が立っていないこと、セッション開始以降mtqgに何も記録されていないこと、その間にリポジトリの何か（コミット、または`.mtqg/`以外の作業ツリー）が変わっていること、このセッションでまだ一度も伝えていないこと。すべて揃ったときは、ターンを終えずに続けるようエージェントに伝える、JSON1行を出力する：
@@ -1181,9 +1185,11 @@ mtqg hook <agent> <event> [--max-tokens N]
 
   1つのセッションで伝えるのは一度だけ：その後は、記録されないものがどれだけ増えても、`stop`は残りのセッションの間何も言わない。
 
+[Codex](https://developers.openai.com/codex/hooks) では、どちらのコマンドも標準入力から JSON オブジェクトを読み、トランスクリプトのパスなど不要なフィールドを読み飛ばす。`session-start` は context を `hookSpecificOutput.additionalContext` に入れ、`hookEventName` を `SessionStart` にする。`stop` は促すときに上記と同じ JSON を返し、促さない場合は、記録が見つからないときや入力が不正なときも `{}` を返す。Claude Code では `session-start` はプレーンテキストを返し、促さない `stop` の出力は空になる。
+
 `session-start`・`stop`がセッションについて覚えるものは`.mtqg/.local/sessions/`に置かれ、コミットされない（[schema_ja.md](schema_ja.md#ファイル)参照）。失っても、セッションがもう一度尋ねられるか、`session-start`が既に持っていたgitの状態を読み直すだけで済む。
 
-フックは、自分自身の問題でエージェントのターンを決して壊さない：読めない入力、`.mtqg/`が見つからない、gitが使えない、はどれも黙って何も出さず、終了コードは0（他のすべてのコマンドと違い、`hook`はこれらに終了コード1を使わない）。`hook`は自分の`--json`を持たない：出力の形は、エージェント自身のフックのやり取りですでに決まっているため。
+フックは、自分自身の問題でエージェントのターンを壊さない。読めない入力、`.mtqg/` が見つからない、git が使えない場合にターンの継続を求めず、終了コードは0（他のすべてのコマンドと違い、`hook` はこれらに終了コード1を使わない）。`hook` は自分の `--json` を持たない。出力の形は、エージェント自身のフックのやり取りで決まる。
 
 ## MCPサーバー
 
@@ -1191,7 +1197,7 @@ mtqg hook <agent> <event> [--max-tokens N]
 mtqg mcp
 ```
 
-標準入出力でMCPサーバー（JSON-RPC 2.0）を動かす。AIエージェントがサブプロセスとして起動する、CLIと同じような使われ方をする。ネットワークのポートは使わず、`.mtqg/`に書くもの以外に実行をまたいだ状態は持たない。標準入力の終わりで終了コード0を返す。`mtqg init --agent claude-code`が`.mcp.json`にこれを配線する（[init](#init)参照）。手で打つものではない。
+標準入出力でMCPサーバー（JSON-RPC 2.0）を動かす。AIエージェントがサブプロセスとして起動する、CLIと同じような使われ方をする。ネットワークのポートは使わず、`.mtqg/`に書くもの以外に実行をまたいだ状態は持たない。標準入力の終わりで終了コード0を返す。`mtqg init --agent` が Claude Code では `.mcp.json`、Codex では `.codex/config.toml` に配線する（[init](#init)参照）。
 
 何かを変えるツールにはすべて、対応するCLIのコマンドがあり、そのコマンドの`--json`と同じJSONオブジェクトを返す（[JSON出力](#json出力)参照）。例外は`context`と`search`の2つで、分量のために専用の形を持つ。失敗したツールは、`--json`が標準エラー出力に書くのと同じ`{"error": {...}}`の形を、エラーの結果（`isError: true`）として返す。サーバー自体は動き続ける。
 

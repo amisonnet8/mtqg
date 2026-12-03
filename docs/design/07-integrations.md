@@ -116,13 +116,14 @@ mtqg hook claude-code stop
 ```
 
 - **`--json`を持たない。** 出力の形はエージェント自身のフックの約束事で決まり、mtqg独自の形にする余地がない
+- Codex は共通のセッション判定を使い、`SessionStart` の context を `hookSpecificOutput.additionalContext` に入れる。`Stop` は同じ促しの JSON を返し、促さないときは空の JSON オブジェクトを返す
 - **エージェントのターンを壊さない。** `<agent>`・`<event>`が分かった後は、読めない入力・`.mtqg/`が無い・gitが使えない、のどれも終了コード0にする。ただし`--max-tokens`の誤り（数でない、`session-start`以外に付けた）は、`<agent>`・`<event>`の誤りと同じく終了コード2：実行時に読むものでなく設定の誤りで、黙って既定に戻すと、上限を変えたつもりで変わっていないことに気づけない
 - **`session-start`の分量の上限は`--max-tokens`で変えられる**（`mtqg context`と同じ。`init --agent`は付けない）。フックはエージェントが毎回呼ぶので、`mtqg context`の上限を利用者が変えても、ここで変えられなければ効かない。環境変数にしないのは、`mtqg context`の振る舞いまで変わり、どこで効いているかが見えにくくなるため
 
 **4. `mtqg init --agent <agent>`（導入コマンド）**
 
 - エージェントの設定ファイル（Claude Codeなら`.claude/settings.json`のフックと`env`、`.mcp.json`）に、フックとMCPの設定を書き込む
-- 指示ファイル（CLAUDE.md、AGENTS.md等）への一行の追記もまとめて行う
+- Claude Code の場合は `CLAUDE.md` に1行追記する。Codex の場合は `.codex/hooks.json` と `.codex/config.toml` に配線し、プロジェクトの `AGENTS.md` をそのまま使う。TOML は既存のテキストを保ち、追加前後をパースして検証する
 - 既存の設定を壊さずに足し、何度実行しても重複しない。既存の値（`env`の既存のキー、他のフック、既存の`mcpServers`の項目）は上書きしない。`-n`で書き込む内容を事前に表示する
 - 設定のJSONは、読み込んで変えたい部分だけ触り、キーを決まった順に並べて書き戻す（既存の並びを保つトークン単位の編集は、手間に見合わない）。手で書いたファイルは、初回だけキーの並びが変わる。変化がなければ書かない
 - 書き込むのはエージェントの設定ファイルであり、gitの設定には触れない（4.3）。書き込みは、リポジトリのルートを開いた`os.Root`経由で行う

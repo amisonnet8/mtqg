@@ -43,7 +43,7 @@ any language. The storage format is described in [schema.md](schema.md).
 | `mtqg context [--max-tokens N]` | Summary for AI agents |
 | `mtqg format [--mark] [file]` | Pretty-print event lines found in any text |
 | `mtqg archive <start>..<end> [-n]` | Move the items of a date range out of view (`-n`: only report) |
-| `mtqg init [--agent claude-code] [-n]` | Create `.mtqg/`, optionally wiring up an agent's hooks too (`-n`: only report) |
+| `mtqg init [--agent claude-code\|codex] [-n]` | Create `.mtqg/`, optionally wiring up an agent's hooks too (`-n`: only report) |
 | `mtqg hook <agent> <event> [--max-tokens N]` | Run one agent hook event. Called from the agent's own configuration, not typed by hand. See [Agent hooks](#agent-hooks) |
 | `mtqg mcp` | Run an MCP server on standard input and output, for an AI agent. See [MCP server](#mcp-server) |
 | `mtqg version` | Show the mtqg version and the repository's format version |
@@ -256,7 +256,7 @@ No command creates `.mtqg/` except `mtqg init`.
 ## init
 
 ```
-mtqg init [--agent claude-code] [-n]
+mtqg init [--agent claude-code|codex] [-n]
 ```
 
 - Walks up the same way. At the repository root (`.git`), it creates `.mtqg/`
@@ -295,6 +295,15 @@ and `CLAUDE.md`:
 - `CLAUDE.md` gets one line pointing at `mtqg context` and `.mtqg/SCHEMA.md`, if
   it is not there already. A missing `CLAUDE.md` is created.
 - Each file is reported as `Created:`, `Updated:` or `Unchanged:`.
+
+**`--agent codex`** adds command hooks for `SessionStart` and `Stop` in
+`.codex/hooks.json` and a `mcp_servers.mtqg` entry in `.codex/config.toml`.
+The entry runs `mtqg mcp` with `MTQG_AUTHOR_KIND=ai` and
+`MTQG_AUTHOR_NAME=codex`. Existing hooks, settings and an existing mtqg server
+are preserved. Repeating the command adds no duplicate commands or server.
+Invalid configuration is reported before either Codex file is written.
+An inline `mcp_servers` table receives an inline entry.
+`AGENTS.md` is left alone. Codex manages project and hook trust.
 
 <!-- mtqg:example repo=none path=/home/me/sample-parser -->
 ```
@@ -1448,7 +1457,7 @@ command line is right, `hook` never fails the agent's turn (see below).
   mtqg hook claude-code session-start --max-tokens 4000
   ```
 
-The only agent today is `claude-code`, with two events:
+The `claude-code` and `codex` adapters support two events:
 
 - **`session-start`**: reads `session_id` and `cwd` from the input. If there is
   no `.mtqg/` to find from `cwd`, it prints nothing. Otherwise it remembers what
@@ -1471,14 +1480,23 @@ The only agent today is `claude-code`, with two events:
   A session is only ever told once: after that, `stop` says nothing for the
   rest of it, even if more goes unrecorded.
 
+For [Codex](https://developers.openai.com/codex/hooks), both commands read a
+JSON object from standard input and ignore fields they do not need, including
+the transcript path. `session-start` wraps the context in
+`hookSpecificOutput.additionalContext` with `hookEventName` set to
+`SessionStart`. `stop` uses the same block response shown above when it
+prompts and returns `{}` in every other case, including when there is no
+journal or the input is invalid. Claude Code receives plain text on
+`session-start` and empty output from a quiet `stop`.
+
 What `session-start` and `stop` remember about a session is kept in
 `.mtqg/.local/sessions/`, which is never committed (see
 [schema.md](schema.md#files)). Losing it only means a session may be asked
 again, or `session-start` re-reads git state it already had.
 
 A hook never breaks the agent's turn over a problem of its own: input mtqg
-cannot parse, no `.mtqg/` where it looked, or git being unavailable are all
-quietly nothing to print, with exit code 0 (unlike every other command, `hook`
+cannot parse, no `.mtqg/` where it looked, or git being unavailable result in
+no continuation request, with exit code 0 (unlike every other command, `hook`
 does not use exit code 1 for these). `hook` has no `--json` of its own: what it
 prints is already fixed by the agent's own hook protocol.
 
@@ -1491,8 +1509,8 @@ mtqg mcp
 Runs an MCP server (JSON-RPC 2.0) on standard input and output: an AI agent
 starts it as a subprocess, the way it would use a CLI. No network port, no
 state kept between runs beyond what is written to `.mtqg/`. Exits with code 0
-on end of input. `mtqg init --agent claude-code` sets this up in `.mcp.json`
-(see [init](#init)); it is not meant to be typed by hand.
+on end of input. `mtqg init --agent` sets this up in `.mcp.json` for Claude
+Code or `.codex/config.toml` for Codex (see [init](#init)).
 
 Every tool that changes something has a matching CLI command, and returns the
 same JSON object that command's `--json` would (see [JSON output](#json-output)).

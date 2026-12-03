@@ -78,7 +78,7 @@ func TestHookClaudeCodeUnknown(t *testing.T) {
 	r := newRepo(t)
 	r.mtqg("init")
 
-	res := r.run(nil, "", "hook", "codex", "stop")
+	res := r.run(nil, "", "hook", "unknown-agent", "stop")
 	if res.code != 2 {
 		t.Fatalf("unknown agent: code=%d, want 2", res.code)
 	}

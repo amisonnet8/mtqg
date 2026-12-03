@@ -69,6 +69,8 @@ internal/	mtqg のコード（外から import できない）：コア（journa
 		| model・journal に依存し、逆向きは無い。文はすべて messages.go にある。
 		add.go	memo・todo・rule の add：記録を作るコマンド
 		agent_claude.go	mtqg init --agent claude-code：.claude/settings.json・.mcp.json・CLAUDE.md を配線する
+		agent_codex.go	mtqg init --agent codex：Codex のフックと MCP を配線する
+		agent_codex_test.go	Codex の既存設定への追記と再実行を検証する
 		ansi_other.go	Windows 以外での色の扱い
 		ansi_windows.go	Windows のコンソールで色を有効にする
 		archive.go	mtqg archive：日付の範囲を解釈し、移したもの・残したものを報告する
@@ -91,7 +93,7 @@ internal/	mtqg のコード（外から import できない）：コア（journa
 		glossary.go	glossary の add・list
 		help.go	ヘルプ。コマンドラインを読むのと同じ表から作る
 		hook.go	mtqg hook：エージェントとイベントで振り分ける（エージェントのターンを壊さない）
-		hook_claude.go	Claude Code のフック：SessionStart で context を渡し、Stop で記録を促す
+		hook_adapter.go	Claude Code と Codex のフックの入出力とセッションを扱う
 		init.go	mtqg init
 		json.go	--json の形を1か所に（ほかのプログラムとの約束）
 		list.go	memo・todo・rule の list（質問・バグの一覧は thread.go）

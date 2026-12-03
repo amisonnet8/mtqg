@@ -69,6 +69,33 @@ func (j *Journal) ReadSession(id string) (Session, bool) {
 	return s, true
 }
 
+// StartSession records the first baseline even if two start hooks overlap.
+func (j *Journal) StartSession(id string, baseline Session) {
+	release, err := j.lock()
+	if err != nil {
+		return
+	}
+	defer release()
+	if _, exists := j.ReadSession(id); !exists {
+		_ = j.WriteSession(id, baseline)
+	}
+}
+
+// MarkSessionPrompted lets only one overlapping stop hook send a reminder.
+func (j *Journal) MarkSessionPrompted(id string) bool {
+	release, err := j.lock()
+	if err != nil {
+		return false
+	}
+	defer release()
+	session, exists := j.ReadSession(id)
+	if !exists || session.Prompted {
+		return false
+	}
+	session.Prompted = true
+	return j.WriteSession(id, session) == nil
+}
+
 // WriteSession saves what is remembered of a session, replacing what was there.
 // The write goes to a temporary file first and is put in place with the same
 // replace that Rewrite uses, so a reader never sees a half-written file; a

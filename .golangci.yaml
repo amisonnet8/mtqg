@@ -42,6 +42,8 @@ linters:
               desc: the journal layer must not depend on an entry point
             - pkg: github.com/modelcontextprotocol/go-sdk
               desc: the MCP protocol is an entry point's concern, not the core's (段階4b)
+            - pkg: github.com/BurntSushi/toml
+              desc: agent configuration files are an entry point's concern, not the core's
         model:
           list-mode: lax
           files:
@@ -51,6 +53,8 @@ linters:
               desc: the model layer must not depend on an entry point
             - pkg: github.com/modelcontextprotocol/go-sdk
               desc: the MCP protocol is an entry point's concern, not the core's (段階4b)
+            - pkg: github.com/BurntSushi/toml
+              desc: agent configuration files are an entry point's concern, not the core's
         # mtqg asks the real git command; it does not reimplement git
         # (.claude/rules/git-integration.md).
         no-git-library:

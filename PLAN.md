@@ -148,7 +148,7 @@ qsoku（段階2）とのやり取りの中で、人間とClaude Codeの対話か
 
 ## 現在地
 
-**Codex のフックと MCP の配線に対応（2026-12-03、了承 `50bb8ab2a9`）。** `mtqg hook codex session-start` と `stop` が既存のセッション判定を共有し、Codex の形式で context と記録の促しを返す。`mtqg init --agent codex` は既存の設定を保って `.codex/hooks.json` と `.codex/config.toml` に配線する。仕様は `docs/reference/cli.md`・`cli_ja.md` を先に更新した。
+**Codex のフックと MCP の配線に対応（2026-12-03、了承 `50bb8ab2a9`）。** `mtqg hook codex session-start` と `stop` が既存のセッション判定を共有し、Codex の形式で context と記録の促しを返す。`mtqg init --agent codex` は既存の設定を保って `.codex/hooks.json` と `.codex/config.toml` に配線する。仕様は `docs/reference/cli.md`・`cli_ja.md` を先に更新した。**依存の例外として `github.com/BurntSushi/toml` v1.6.0（MIT）を足した（了承 `1cc5a34e43`）。** 理由：`.codex/config.toml` の既存の内容を壊さずに読み書きするため。標準ライブラリ・`golang.org/x/` に TOML が無く、自前で書くと正しさの確認が難しい。使うのは `internal/cli/agent_codex.go` だけで、追記の前後をパースして検証する。`.golangci.yaml` の `depguard` で、コアからの import を禁じた。
 
 **fnazeをやめた（2026-12-03、人間がルール・設定を共通化し、残りを追随させた）。** コミットごとの説明（`.fnaze/changes/`）、`.githooks/pre-commit`、`fnaze-usage.md`、`.mcp.json`・`.claude/settings.json`のfnazeのMCPサーバー、`postCreate.sh`の`fnaze`の導入・`fnaze init`・`core.hooksPath`の設定・補完を廃止した。`qsoku shellcheck`の対象は追跡中の`*.sh`・`*.bash`だけに戻った。決まり事`5f5c2d9ec9`（道具の版を固定しない）からもfnazeを外した。Goのコード・CI・`docs/`には影響が無かった。以下の段落のfnazeに関する記述は、その時点の経緯として残す。
 
@@ -338,7 +338,7 @@ qsoku（段階2）とのやり取りの中で、人間とClaude Codeの対話か
 
 **Step 3に含めなかったもの：** `--json`（Step 5）、qa・glossary（Step 4）、`status`のqa・glossary・Conflictsの行（Step 4・6）、端末識別子`tty`と`undo`（Step 6。今は`tty`を書かない）、シェル補完（Step 9）。**AIの記録者は環境変数で名乗る**（`MTQG_AUTHOR_KIND`・`MTQG_AUTHOR_NAME`）。指示ファイルに書く運用は、Step 5・段階4で整える。それまで、環境変数の無いAIの記録は人間の名前になる。
 
-**依存の例外の記録：** なし。
+**依存の例外の記録：** 2つ（標準ライブラリと`golang.org/x/`以外）。`github.com/modelcontextprotocol/go-sdk`（段階4b、MCPプロトコル。下の「段階4b」）と`github.com/BurntSushi/toml`（2026-12-03、Codexの配線。「現在地」の同日の段落）。どちらも`.golangci.yaml`の`depguard`で、コア（`internal/journal/`・`internal/model/`）からのimportを禁じている。
 
 **（前の状態）段階1 Step 2（ジャーナル層）：完了（2026-09-20、CIの3OSがgreen）。** Step 1（足場）は完了済み（コミット`9e3bc6f`・`4bc8efd`、CIの3OSがgreen、`PostToolUse`フックの反映）。
 

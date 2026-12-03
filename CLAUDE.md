@@ -24,7 +24,6 @@
 - **`docs/design/`** — 今の設計と、その判断の理由（日本語）。「なぜこうなっているか」はここにある。`docs/design/README.md`に章とファイルの対応がある。本文や`.claude/rules/`中の「設計§7.4」はここの節番号、「CLI設計§4.5」は`docs/design/cli.md`の節番号。**仕様と食い違う場合は`docs/reference/`が正**
 - **`.claude/rules/qsoku-usage.md`** — qsokuの使い方（`qsokufile`の名前の一覧、呼び方、書式、`//`、シェル連携）。**ビルド・テスト・lintは`go`などを直接打たず、ここの名前で実行する**
 - **`.claude/rules/crube-usage.md`** — crubeの使い方（MCPの`crube`とCLI、言語の渡し方、場所の探し方、英語と日本語の説明の保ち方）。**場所を探す前、ファイルを足す・動かす・消す前に読む**
-- **`.claude/rules/fnaze-usage.md`** — fnazeの使い方（コミットごとに、変えたファイルの説明を英語と日本語で書き、一緒にコミットする手順、pre-commit、落とし穴）。**コミットする前に読む**
 - **`.claude/rules/directory-structure.md`** — ディレクトリ構成（コアの2層とCLIの層、配置の判断基準、`schema.go`）。**新しいファイルを追加するときに読む**
 - **`.claude/rules/journal-format.md`** — データ形式の扱い（追記だけの原則、書き込みの手順とロック、書き出し規則、形式のバージョン）。**データに触れる作業では必ず読む**
 - **`.claude/rules/cli-output.md`** — CLI出力（英語、文言をCLIの層にまとめる、`--json`、正直に伝えること、`context`の書き方）
@@ -93,7 +92,6 @@
 
 - **pushは人間が行う。** Claude Codeはコミットまでで止めること。`git push`は`.claude/settings.json`で拒否（deny）されている
 - 作業の区切りでこまめにコミットしてよい（消してしまったときに戻せるように）
-- **コミットには、そのコミットの説明（fnaze）を入れる。** 説明の無いコミットは、pre-commit（`.githooks/pre-commit`）が止める。`--no-verify`で飛ばさない（`.claude/rules/fnaze-usage.md`）
 - `git reset --hard`・`git clean`は、コミットしていない作業を消すので、使う前に必ず理由を説明すること
 - **コミットの前に`git config user.email`／`user.name`を確かめる。** 正しい値は`65074207+amisonnet8@users.noreply.github.com`／`amisonnet8`（GitHubのプライバシー用noreplyアドレス）。違う値なら、`.git/config`の`[user]`（ローカルの上書き）を疑う。ローカルに設定が無いと、コンテナのglobalの設定（noreplyでないことがある）が使われる
 
@@ -110,8 +108,6 @@
 ビルドの自動フック（`PostToolUse`）が設定されている。`Edit`・`Write`・`MultiEdit`で`.go`・`go.mod`・`go.sum`を変えると`.claude/hooks/build.sh`が`qsoku build`を実行し、失敗すると理由がClaude Codeに返る。複数ファイルにまたがる編集の途中は、まだ書いていないファイルを参照して一時的に失敗することがある（`PLAN.md`「保留事項」参照）。
 
 **crubeの配線**：`.mcp.json`に、crubeのMCPサーバーが1つある（`crube`。`crube mcp --allow-write`）。言語は、道具の引数`lang`（CLIは`--lang`）でいつも明示する。`Write`のあとには`.claude/hooks/crube-untracked.sh`が、説明の無いパスを言語ごとに知らせる（止めはしない）。詳細は`.claude/rules/crube-usage.md`。
-
-**fnazeの配線**：`.mcp.json`に、fnazeのMCPサーバーが1つある（`fnaze mcp --allow-write`）。fnaze の道具も、言語を引数で受ける。git のフックは`.githooks/`にあり、`.devcontainer/postCreate.sh`が`core.hooksPath`をそこへ向ける。詳細は`.claude/rules/fnaze-usage.md`。
 
 ## mtqg自身の記録について
 

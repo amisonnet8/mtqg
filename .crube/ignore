@@ -31,8 +31,6 @@ node_modules/
 !/.devcontainer/
 !/.github/
 !/.mtqg/
-!/.fnaze/
-!/.githooks/
 !/.claude/
 /.claude/*
 !/.claude/settings.json
@@ -41,5 +39,3 @@ node_modules/
 !/.claude/hooks/
 # mtqg: .local/ is not committed.
 /.mtqg/.local/
-# fnaze: the description files, one per commit, are described by changes/ as a whole.
-/.fnaze/changes/*

@@ -13,13 +13,6 @@
         "mcp",
         "--allow-write"
       ]
-    },
-    "fnaze": {
-      "command": "fnaze",
-      "args": [
-        "mcp",
-        "--allow-write"
-      ]
     }
   }
 }

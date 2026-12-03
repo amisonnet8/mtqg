@@ -23,10 +23,6 @@
 !/.mtqg/
 # The descriptions of this repository's files (crube, .claude/rules/crube-usage.md).
 !/.crube/
-# The description of each commit (fnaze, .claude/rules/fnaze-usage.md).
-!/.fnaze/
-# The git hooks of this repository (core.hooksPath, set by .devcontainer/postCreate.sh).
-!/.githooks/
 
 # .claude/: only the shared files (settings.local.json stays personal)
 !/.claude/

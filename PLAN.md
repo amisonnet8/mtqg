@@ -148,6 +148,8 @@ qsoku（段階2）とのやり取りの中で、人間とClaude Codeの対話か
 
 ## 現在地
 
+**fnazeをやめた（2026-12-03、人間がルール・設定を共通化し、残りを追随させた）。** コミットごとの説明（`.fnaze/changes/`）、`.githooks/pre-commit`、`fnaze-usage.md`、`.mcp.json`・`.claude/settings.json`のfnazeのMCPサーバー、`postCreate.sh`の`fnaze`の導入・`fnaze init`・`core.hooksPath`の設定・補完を廃止した。`qsoku shellcheck`の対象は追跡中の`*.sh`・`*.bash`だけに戻った。決まり事`5f5c2d9ec9`（道具の版を固定しない）からもfnazeを外した。Goのコード・CI・`docs/`には影響が無かった。以下の段落のfnazeに関する記述は、その時点の経緯として残す。
+
 **crube v0.2.0に合わせ、crubeのMCPサーバーを1つにした（2026-11-13、人間がルール・設定を直し、残りを追随させた）。** 言語は道具の引数`lang`（CLIは`--lang`）でいつも明示し、`crube-ja`と`CRUBE_LANG`を使わない（`.mcp.json`・`.claude/settings.json`・`.claude/hooks/crube-untracked.sh`・`crube-usage.md`）。同時に、fnazeの`title`・`set`・`rm`はいつも`--`を付ける（`fnaze-usage.md`）、`TZ`を変えて流すテストは`GOFLAGS=-count=1`を付ける（`datetime.md`）、`spec.txt`に空白で挟んだ縦棒を書かない（mutation-checkのSKILL.md）が足された。追随として、CLAUDE.md・`directory-structure.md`の`crube status --require all`を`--lang en`・`--lang ja`の形にした。Goのコード・CI・`docs/`には影響が無かった。
 
 **sairdからの改善案（人間が`/home/vscode/mtqg-improvements.md`に置いたもの）のうち、推奨案の3つを入れた（2026-11-12）。** 見え方の変更は質問`ae60b19c91`で了承を得てから、仕様（英日）→実装の順に進めた。①`context`の削る順序：Recent records 10→5、定義、最新の回答、Recent 5→3、古い質問・bug、Recent 3→0、最後にtodoを**新しい側から**削る（後ろに`(N newer; see mtqg todo list)`）。sairdの「次のtodoが隠れる」「Recent recordsが空になる」は、表示の不具合ではなく削る順序が原因だった（`16bf547`）。②`mtqg hook <agent> session-start --max-tokens N`（誤った値・`stop`への指定は終了コード2。`init --agent`が書くコマンドは今のまま）（`471b206`）。③`mtqg show <id>...`（渡した順、1度だけ、1つでも誤れば何も出さない。`--json`はIDが2つ以上なら`records`。MCPの`show`は1件のまま）（`a650a8d`）。それぞれ`spec.txt`に変異を足し、すべて検出。**採らなかった案**：todoの「作業中」の状態（多段階のステータスになり設計§2.7に反する）、記録どうしの参照（`refs`。記録を結び付ける機能を持たない方針、廃止した`at`と同じ理由）。mtqg-vscode（`c836aed`）は、`show`をIDを1つで呼び、`context --json`は`open_todos.total`だけを読むので、影響はない。

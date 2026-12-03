@@ -144,8 +144,8 @@
 ## ShellCheck：シェルスクリプト
 
 - シェルスクリプトは最小限にする。込み入った処理はGoで書く
-- `qsoku shellcheck`は`git ls-files '*.sh' '*.bash' '.githooks/*'`で追跡中のものを列挙して`shellcheck`にかける（新しいスクリプトを足しても`qsokufile`の変更が要らない）。**追跡中のものだけ**なので、`git add`してから走らせる
-- 対象：`.devcontainer/postCreate.sh`、`.claude/hooks/`のスクリプト、git のフック（`.githooks/pre-commit`。拡張子が無いので、ディレクトリで拾う）、補完のbashスクリプト（`internal/cli/completions/mtqg.bash`）など。zsh・fish・PowerShellのスクリプトはShellCheckの対象外（e2eで本物のシェルが確かめる）
+- `qsoku shellcheck`は`git ls-files '*.sh' '*.bash'`で追跡中のものを列挙して`shellcheck`にかける（新しいスクリプトを足しても`qsokufile`の変更が要らない）。**追跡中のものだけ**なので、`git add`してから走らせる
+- 対象：`.devcontainer/postCreate.sh`、`.claude/hooks/`のスクリプト、補完のbashスクリプト（`internal/cli/completions/mtqg.bash`）など。zsh・fish・PowerShellのスクリプトはShellCheckの対象外（e2eで本物のシェルが確かめる）
 - **`postCreate.sh`の中で`. /etc/os-release`をsourceしない**（ShellCheckのSC1091が、追える形で指定されていないファイルとして、情報の水準で報告し、終了コードが非0になる）。ディストリビューションの版は`lsb_release -rs`で取る
 - `# shellcheck disable=…`は、`case`の枝の前には置けない（SC1124 のパースエラー）。`case`の文の前に置くと、全部の枝に効く
 - CIでは`ubuntu-latest`だけの専用ジョブにする（スクリプトの中身はOSで変わらず、Windowsランナーに`shellcheck`がある保証もない）

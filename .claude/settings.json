@@ -86,13 +86,11 @@
       "Bash(gh release create*)"
     ],
     "allow": [
-      "mcp__crube",
-      "mcp__fnaze"
+      "mcp__crube"
     ]
   },
   "enabledMcpjsonServers": [
     "mtqg",
-    "crube",
-    "fnaze"
+    "crube"
   ]
 }

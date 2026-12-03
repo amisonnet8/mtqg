@@ -9,7 +9,6 @@
 		directory-structure.md	ファイルの置き場所と、リポジトリの構成
 		distribution.md	配布の方法：goreleaser での配布物の作り方と、リリースの流れ
 		documentation.md	文書の書き方：例の値は道具で求める、docs/design/ に書く経緯の線引き
-		fnaze-usage.md	fnaze の使い方：コミットごとに英語と日本語で説明を書く手順、pre-commit、落とし穴
 		git-integration.md	製品としての mtqg が git にしてよいこと・いけないこと（読むだけ）
 		journal-format.md	データ形式：追記だけ、行の書き方とロック、形式の版
 		mtqg-usage.md	mtqg でメモ・todo・質問・不具合・決まり事を記録する方法
@@ -29,7 +28,7 @@
 .devcontainer/	開発用のコンテナ
 	devcontainer-lock.json	コンテナを作ったときの feature の版
 	devcontainer.json	コンテナの定義と VS Code の設定
-	postCreate.sh	コンテナを作ったときに1回動く：道具（@latest。mtqg はこのソースから）を入れ、.fnaze/ を作り、git のフックを .githooks/ に向け、シェルを配線し、サンドボックスのキャッシュのディレクトリを作る
+	postCreate.sh	コンテナを作ったときに1回動く：道具（@latest。mtqg はこのソースから）を入れ、シェルを配線し、サンドボックスのキャッシュのディレクトリを作る
 .github/	GitHub の設定
 	workflows/	GitHub Actions のワークフロー
 		ci.yml	CI：Linux・macOS・Windows で qsoku check と e2e、ほかに race・shellcheck・trivy（release.yml からも呼ぶ）
@@ -44,7 +43,7 @@
 .gitignore	git に入れないもの。ルート直下のドットで始まる名前は許可リスト方式
 .golangci.yaml	golangci-lint の設定。層の依存の向き（depguard）と、出力を internal/cli に限ること（forbidigo）も検査する
 .goreleaser.yaml	配布物の作り方（goreleaser）。release.yml と qsoku snapshot が使う
-.mcp.json	Claude Code に mtqg・crube（サーバーは1つで、言語は引数 lang）・fnaze の MCP サーバーをつなぐ設定
+.mcp.json	Claude Code に mtqg と crube（サーバーは1つで、言語は引数 lang）の MCP サーバーをつなぐ設定
 CLAUDE.md	このリポジトリでの Claude Code のルールと、読むべきルールファイルの案内
 LICENSE	MIT ライセンス
 PLAN.md	実装計画と進み具合（日本語）：段階、現在地、保留事項
@@ -220,8 +219,3 @@ docs/	文書
 		cli_ja.md	コマンド（日本語）
 		schema.md	データ形式。埋め込まれ、.mtqg/SCHEMA.md として書き出される
 		schema_ja.md	データ形式（日本語）
-.fnaze/	コミットごとの説明を fnaze で書いたもの（.claude/rules/fnaze-usage.md）。.devcontainer/postCreate.sh が作る（fnaze init）
-	changes/	説明のファイル。コミット1つにつき組1つ（英語と日本語）
-		| <日時>_<UUID>[_<言語>].txt。fnaze new で作り、fnaze title・set・rm で書く。1つずつに説明を付けても意味が無いので、.crube/ignore で外す
-.githooks/	このリポジトリの git のフック（core.hooksPath。.devcontainer/postCreate.sh が設定する）
-	pre-commit	fnaze の docs/examples/pre-commit：説明のファイルを足さないコミットと、いちばん新しい組を fnaze status --require が報告するコミットを止める

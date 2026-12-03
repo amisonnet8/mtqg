@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # The shells this container is set up for: qsoku's shell integration and the
-# completion of crube, fnaze and mtqg go into each of them (the end of this file).
+# completion of crube and mtqg go into each of them (the end of this file).
 # All four: mtqg ships its own completion scripts, run by the real shells in
 # e2e/completion_test.go (.claude/rules/testing.md). The template starts with
 # bash only. bash and zsh are in the base image, fish is installed below, and
@@ -109,27 +109,6 @@ go install ./cmd/mtqg
 # (.claude/rules/crube-usage.md). @latest, like the tools above.
 go install github.com/amisonnet8/crube/cmd/crube@latest
 
-# fnaze: the description of each commit in .fnaze/changes/, written by Claude
-# Code through the fnaze MCP server of .mcp.json or the CLI, and required by the
-# pre-commit hook below (.claude/rules/fnaze-usage.md). @latest, like the tools
-# above (only mtqg itself is built from this source).
-go install github.com/amisonnet8/fnaze/cmd/fnaze@latest
-
-# .fnaze/ is made here, not shipped: git keeps no empty directory, and a
-# placeholder file in .fnaze/changes/ would be reported by fnaze status.
-repo=$(cd "$(dirname "$0")/.." && pwd)
-[ -d "$repo/.fnaze" ] || (cd "$repo" && fnaze init)
-
-# The git hooks of this repository are tracked in .githooks/: its pre-commit
-# stops a commit that adds no description in .fnaze/changes/ or whose newest
-# group is not fully written. Needs the git repository (git init first, as the
-# README says); without it, only warns.
-if git -C "$repo" rev-parse --git-dir >/dev/null 2>&1; then
-  git -C "$repo" config core.hooksPath .githooks
-else
-  echo "warning: $repo is not a git repository; run git -C $repo config core.hooksPath .githooks after git init" >&2
-fi
-
 # goreleaser: builds the release archives (.goreleaser.yaml). Needed here only
 # for `qsoku snapshot`, which makes them without a tag to look at before tagging
 # (.claude/rules/distribution.md); the release workflow installs its own.
@@ -172,14 +151,14 @@ for shell in "${shells[@]}"; do
   esac
 done
 
-# The completion of crube, fnaze and mtqg, for interactive use in this
+# The completion of crube and mtqg, for interactive use in this
 # container, in each shell, at the places their documents name (completion
 # <shell>). They are installed above (mtqg from this source, the others
 # @latest), and a release older than its
 # completion has none: then it only warns, and the next rebuild after a release
 # picks it up. pwsh has no completions directory: the script is appended to
 # $PROFILE once, found again by its Register-ArgumentCompleter line.
-for tool in crube fnaze mtqg; do
+for tool in crube mtqg; do
   print_completion=("$tool" completion)
   if ! "${print_completion[@]}" bash >/dev/null 2>&1; then
     echo "warning: no shell completion from this $tool (${print_completion[*]} bash failed); skipped" >&2

@@ -6,7 +6,8 @@ mtqgは「**コア（ジャーナル層・モデル層）が核、CLIはコア�
 
 ```
 mtqg/
-├── CLAUDE.md               ← プロジェクトルール（参照先の案内）
+├── AGENTS.md               ← AIのルールの本体（Claude Code・Codexに共通。読むべきルールファイルの案内）
+├── CLAUDE.md               ← `@AGENTS.md`を取り込み、Claude Codeだけのことを書く
 ├── PLAN.md                 ← 実装計画・進捗管理（段階、現在地、保留事項）
 ├── qsokufile               ← ビルド・テストの近道（qsoku使用。`.claude/rules/qsoku-usage.md`）
 ├── LICENSE                 （MIT）
@@ -27,13 +28,15 @@ mtqg/
 │   ├── model/              ← 【モデル層】イベントの意味
 │   └── cli/                ← 【入口】引数の解釈、英語の文言、表の整形、--json
 ├── tools/licenses/         ← 配布物に入れる依存のライセンス文を集める道具（goreleaser が`go run`で動かす。実行ファイルには組み込まれない）
-├── e2e/                    ← ビルドした本物のバイナリと本物のgitで動かすテスト（ビルドタグ e2e）。`examples_test.go`は`docs/`（`reference/`・`tour/`・`examples/`）の例の確認で、フィクスチャは`testdata/examples/`
+├── e2e/                    ← ビルドした本物のバイナリと本物のgitで動かすテスト（ビルドタグ e2e）。`examples_test.go`は`docs/`（`reference/`・`examples/`）の例の確認で、フィクスチャは`testdata/examples/`
 ├── docs/
 │   ├── reference/          ← 仕様。英語版 schema.md・cli.md と日本語版 *_ja.md
 │   ├── design/             ← 設計判断と理由の記録（日本語）
 │   └── examples/           ← 入門から実例まで（英語 examples.md・日本語 examples_ja.md。2026-09-28作成）
 ├── .devcontainer/          ← 開発環境（devcontainer.json、devcontainer-lock.json、postCreate.sh）
-├── .claude/                ← rules/（ルール）、skills/（mutation-check：壊して確かめる手順と、変異の道具`mutants/`（別の Go モジュール）・仕様の変異の一覧`spec.txt`）、hooks/（build.sh、crube-untracked.sh：Write のあとに未説明を知らせる）、settings.json（人間が管理）
+├── .codex/                 ← Codex の設定（config.toml：MCP・サンドボックス・記録者、hooks.json：フック、rules/：禁止・確認するコマンド）。人間が管理する。プロジェクトを信頼したときだけ読まれる
+├── .agents/skills/         ← Skill の本体（Claude Code・Codex に共通。mutation-check：壊して確かめる手順と、変異の道具`mutants/`（別の Go モジュール）・仕様の変異の一覧`spec.txt`）。Codex のサンドボックスでは書き込めない
+├── .claude/                ← rules/（ルール。どのAIにも共通）、skills/（`.agents/skills/`へのリンク）、hooks/（build.sh・crube-untracked.sh・changed-paths.sh：Claude Code と Codex に共通のフックのスクリプト。どちらの入力も changed-paths.sh が読む）、settings.json（人間が管理）
 └── .github/workflows/      ← CI（`ci.yml`）と、タグで動くリリース（`release.yml`。`ci.yml`を呼んでから Release を作って公開する）
 ```
 
@@ -59,13 +62,13 @@ mtqg/
 
 ## 入口を増やすとき
 
-段階4で `internal/mcp/`・`internal/hook/` が加わる（設計§11）。どちらもCLIと同じくコアを呼ぶだけの入口であり、**データの解釈をコア以外に書かない**（設計§11.1「解釈はGoのバイナリの1か所に集約する」）。入口ごとに状態の組み立てを重複させないこと。
+段階4でMCP（`mtqg mcp`）とフック（`mtqg hook`）が加わった（設計§11）。どちらも`internal/mcp/`・`internal/hook/`は作らず、`internal/cli/`に置いた（理由は下の「段階4a」「段階4b」）。どちらもCLIと同じくコアを呼ぶだけの入口であり、**データの解釈をコア以外に書かない**（設計§11.1「解釈はGoのバイナリの1か所に集約する」）。入口ごとに状態の組み立てを重複させないこと。
 
 ## 各ファイル・ディレクトリの補足
 
 - **`schema.go`**: Goの`embed`は、そのパッケージのディレクトリより下のファイルしか埋め込めない。`internal/journal/`から`docs/reference/schema.md`を`..`で辿って埋め込むことはできないため、ルートに埋め込むだけのパッケージを置き、`internal/`からそれを使う。**`schema.md`のコピーを作らない**（仕様の元の文書は1つ・設計§10.8）
 - **`tools/licenses/`**: 配布物に同梱する依存のライセンス文を集める（`.claude/rules/distribution.md`）。`go run ./tools/licenses <出力先> <main パッケージ>`。`TestRun`は`./cmd/mtqg`の一覧
-- **`.claude/skills/mutation-check/mutants/`**: 変異の道具。`go.mod`を持つ別のモジュールなので、`qsoku check`（`./...`）の対象に入らない。変えたら、そのディレクトリで整形・vet・テストを通す（Skill の「気をつけること」）
+- **`.agents/skills/mutation-check/mutants/`**: 変異の道具。`go.mod`を持つ別のモジュールなので、`qsoku check`（`./...`）の対象に入らない。変えたら、そのディレクトリで整形・vet・テストを通す（Skill の「気をつけること」）
 - **`internal/`**: Goの仕組みとして、リポジトリの外からimportできない。**コアはライブラリとして公開しない**（設計§10.7）。外との約束はデータ形式（`docs/reference/schema.md`）とCLIの`--json`だけ
 - **`go.sum`**: コミットする（改ざん検知・再現可能なビルドのため。Goの標準的な慣習）
 - **VSCodeの設定**: `.devcontainer/devcontainer.json`の`customizations.vscode`に置く（拡張と設定を1か所にまとめる。開発環境はdevcontainerだけのため）。`.vscode/`は作らない
@@ -88,13 +91,13 @@ mtqg/
 
 ## 段階4a（`mtqg hook`・`mtqg init --agent`）で足したもの
 
-- **`internal/hook/`は作らなかった。** `mtqg hook`は`internal/cli/hook.go`・`hook_claude.go`に置く。`session-start`が出す文章は`mtqg context`と同じもので、データを文章にするのはCLIの層の役目（cli-output.md）だから。エージェント間で共通の判断（`ShouldPrompt`）はモデル層（`internal/model/session.go`）に、セッションの状態の読み書き（`.mtqg/.local/sessions/`）はジャーナル層（`internal/journal/session.go`）に置く。段階4bでMCPを足すときに、`internal/hook/`相当の層が本当に要るかは改めて判断する
+- **`internal/hook/`は作らなかった。** `mtqg hook`は`internal/cli/hook.go`（引数とエージェントの選択）・`hook_adapter.go`（`session-start`・`stop`の処理と、エージェントごとの入出力の形。Claude Code・Codexで共通）に置く。`session-start`が出す文章は`mtqg context`と同じもので、データを文章にするのはCLIの層の役目（cli-output.md）だから。エージェント間で共通の判断（`ShouldPrompt`）はモデル層（`internal/model/session.go`）に、セッションの状態の読み書き（`.mtqg/.local/sessions/`）はジャーナル層（`internal/journal/session.go`）に置く。段階4bでMCPを足すときに、`internal/hook/`相当の層が本当に要るかは改めて判断する
 - **`internal/cli/agent_claude.go`**：`mtqg init --agent claude-code`が`.claude/settings.json`・`CLAUDE.md`を書き換える。`.mtqg/`の外のファイルなのでジャーナル層ではなく、CLIの層に置く（利用者とのやり取りに近い：エージェントの設定ファイルという「入口の外側」を触るため）
 
 ## 段階4b（`mtqg mcp`）で足したもの
 
 - **`internal/mcp/`は作らなかった。** `mtqg mcp`は`internal/cli/mcp.go`（サーバー起動、SDKとの接続）・`internal/cli/mcp_tools.go`（ツール表とハンドラ）に置く。MCPのハンドラが要るもの（エラーの文言と`kind`、記録のJSONの形、`context`の文章、本文の正規化、ジャーナルの開き方）は、すべて既に`internal/cli/`に1か所ずつある。別の層に分けると、これらを`cli`から公開して入口どうしの依存を作るか、複製するかになり、「入口ごとに状態の組み立てを重複させない」に反する。JSON-RPCのプロトコル層は依存ライブラリ（後述）が丸ごと引き受けるので、mtqgに残るのは「引数の解釈・文言・出力の形」だけで、これはCLIの層の役目。段階4aで`internal/hook/`を作らなかった判断と同じ構図
-- **依存ポリシーの例外**：MCPプロトコル（JSON-RPC 2.0、stdio）の実装に`github.com/modelcontextprotocol/go-sdk`（Anthropic公式、MIT）を使う。CLAUDE.mdの「標準ライブラリと`golang.org/x/`だけ」の例外（理由・承認の経緯は`PLAN.md`「段階4b」）。**機械的な歯止め**として、`.golangci.yaml`の`depguard`で`internal/journal/**`・`internal/model/**`からこのSDKへのimportを禁じ、SDKに触れるのが入口（`internal/cli/`）だけであることを固定する
+- **依存ポリシーの例外**：MCPプロトコル（JSON-RPC 2.0、stdio）の実装に`github.com/modelcontextprotocol/go-sdk`（Anthropic公式、MIT）を使う。`AGENTS.md`の「標準ライブラリと`golang.org/x/`だけ」の例外（理由・承認の経緯は`PLAN.md`「段階4b」）。**機械的な歯止め**として、`.golangci.yaml`の`depguard`で`internal/journal/**`・`internal/model/**`からこのSDKへのimportを禁じ、SDKに触れるのが入口（`internal/cli/`）だけであることを固定する
 
 ## 後の段階で増えるもの（今は作らない）
 

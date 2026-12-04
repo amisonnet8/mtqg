@@ -1,8 +1,9 @@
 .claude/	Claude Code settings shared in the repository
-	hooks/	Hooks that Claude Code runs around its tools
-		build.sh	Runs qsoku build after a .go, go.mod or go.sum file is changed with Edit or Write
-		crube-untracked.sh	After Write creates a file, tells Claude which of its paths have no description, per language
-	rules/	Rules for working in this repository (Japanese); CLAUDE.md says when to read each
+	hooks/	Hook scripts run around the tools of Claude Code (.claude/settings.json) and Codex (.codex/hooks.json)
+		build.sh	After the AI edits a .go, go.mod or go.sum file, runs qsoku build and reports failures (Claude Code and Codex)
+		crube-untracked.sh	After the AI creates files, tells it which of their paths have no description, per language (Claude Code and Codex)
+		changed-paths.sh	Reads the hook input of Claude Code or Codex and prints the repository root and the files the tool call touched
+	rules/	Rules for working in this repository (Japanese), shared by every AI agent; AGENTS.md says when to read each
 		cli-output.md	CLI output: English wording only in internal/cli, --json as a promise, saying honestly what was done
 		crube-usage.md	Using crube: MCP and the CLI, finding places, keeping descriptions in both languages
 		datetime.md	Dates and times: keep UTC, show in the local time zone
@@ -17,14 +18,8 @@
 		testing.md	Test policy, and pitfalls of the sandbox and of CI on each OS
 		working-with-human.md	How to ask people: small blockers, checks, and approval of what users see
 	settings.json	Permissions, sandbox and hooks of Claude Code (managed by people)
-	skills/	Skills of Claude Code
-		mutation-check/	Skill: break the code on purpose to see that the tests notice
-			SKILL.md	The steps of the skill
-			spec.txt	Mutations that break the promises of the project one by one, in the words of the spec (empty at first)
-			mutants/	The tool that makes the mutations and runs the tests (a Go module of its own)
-				go.mod	Module definition, apart from this project
-				main.go	Makes syntactic mutations, or those of a list, one at a time, and puts the files back
-				main_test.go	Tests of the tool
+	skills/	Skills of Claude Code: links to .agents/skills/
+		mutation-check	Link to .agents/skills/mutation-check, so Claude Code finds the same skill
 .devcontainer/	Development container
 	devcontainer-lock.json	Versions of the features the container was built with
 	devcontainer.json	Container definition and VS Code settings
@@ -44,7 +39,7 @@
 .golangci.yaml	golangci-lint settings, including the direction of the layers (depguard) and printing only in internal/cli (forbidigo)
 .goreleaser.yaml	How the release archives are made (goreleaser): used by release.yml and qsoku snapshot
 .mcp.json	MCP servers for Claude Code: mtqg and crube (one server, the language passed as lang)
-CLAUDE.md	Rules for Claude Code in this repository, and the rule files to read
+CLAUDE.md	Imports AGENTS.md for Claude Code, then what only Claude Code has: its settings, hooks, MCP and permissions
 LICENSE	MIT license
 PLAN.md	Implementation plan and progress (Japanese): stages, where things stand, pending items
 README.md	For now only a notice that mtqg is unfinished
@@ -221,3 +216,18 @@ docs/	Documents
 		cli_ja.md	The commands (Japanese)
 		schema.md	The data format, embedded and written out as .mtqg/SCHEMA.md
 		schema_ja.md	The data format (Japanese)
+.agents/	Files for AI agents in the Agent Skills layout, read by Codex and linked from .claude/ (Codex cannot write here)
+	skills/	Skills shared by Claude Code and Codex: the real files
+		mutation-check/	Skill: break the code on purpose to see that the tests notice
+			SKILL.md	The steps of the skill
+			spec.txt	Mutations that break the promises of the project one by one, in the words of the spec (empty at first)
+			mutants/	The tool that makes the mutations and runs the tests (a Go module of its own)
+				go.mod	Module definition, apart from this project
+				main.go	Makes syntactic mutations, or those of a list, one at a time, and puts the files back
+				main_test.go	Tests of the tool
+AGENTS.md	Rules for the AI agents working in this repository (Claude Code and Codex alike), and the rule files to read when
+.codex/	Codex settings (managed by people, like .claude/settings.json); read only when the project is trusted
+	config.toml	MCP servers (mtqg, crube), the mtqg author codex, the sandbox and approvals of Codex
+	hooks.json	Codex hooks: mtqg at the start and the end, and after apply_patch the shared .claude/hooks scripts
+	rules/	Command rules of Codex
+		default.rules	Commands Codex must not run (git push and others) or must ask first, the same as .claude/settings.json

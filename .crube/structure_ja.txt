@@ -1,8 +1,9 @@
 .claude/	リポジトリで共有する Claude Code の設定
-	hooks/	Claude Code が道具の前後に動かすフック
-		build.sh	Edit・Write で .go・go.mod・go.sum を変えたあとに qsoku build を動かす
-		crube-untracked.sh	Write でファイルを作ったあと、説明の無いパスを言語ごとに Claude に知らせる
-	rules/	このリポジトリで作業するときのルール（日本語）。いつ読むかは CLAUDE.md にある
+	hooks/	Claude Code（.claude/settings.json）と Codex（.codex/hooks.json）が道具の前後に動かすフックのスクリプト
+		build.sh	AI が .go・go.mod・go.sum を編集したあと qsoku build を動かし、失敗を返す（Claude Code・Codex 共通）
+		crube-untracked.sh	AI がファイルを作ったあと、説明の無いパスを言語ごとに知らせる（Claude Code・Codex 共通）
+		changed-paths.sh	Claude Code・Codex のフックの入力を読み、リポジトリのルートと、道具が触ったファイルを出す
+	rules/	このリポジトリで作業するときのルール（日本語。どのAIにも共通）。いつ読むかは AGENTS.md にある
 		cli-output.md	CLI の出力：英語の文言は internal/cli だけ、--json は外との約束、したことを正直に伝える
 		crube-usage.md	crube の使い方：MCP と CLI、場所の探し方、両方の言語の説明の保ち方
 		datetime.md	日時の扱い：UTC で持ち、表示だけ利用者のタイムゾーンに直す
@@ -17,14 +18,8 @@
 		testing.md	テスト方針と、サンドボックス・OS ごとの CI の落とし穴
 		working-with-human.md	人間への頼み方：小さなつまずき、確認、見え方の了承
 	settings.json	Claude Code の許可・サンドボックス・フック（人間が管理する）
-	skills/	Claude Code のスキル
-		mutation-check/	スキル：実装をわざと壊して、テストが気づくか確かめる
-			SKILL.md	スキルの手順
-			spec.txt	プロジェクトの仕様の約束を1つずつ壊す変異の一覧（仕様の言葉で書く。最初は空）
-			mutants/	変異を入れてテストを回す道具（独立した Go モジュール）
-				go.mod	モジュールの定義（このプロジェクトとは別）
-				main.go	構文の変異、または一覧の変異を1つずつ入れ、ファイルを元に戻す
-				main_test.go	道具のテスト
+	skills/	Claude Code のスキル（.agents/skills/ へのリンク）
+		mutation-check	.agents/skills/mutation-check へのリンク（Claude Code が同じスキルを見つけるため）
 .devcontainer/	開発用のコンテナ
 	devcontainer-lock.json	コンテナを作ったときの feature の版
 	devcontainer.json	コンテナの定義と VS Code の設定
@@ -44,7 +39,7 @@
 .golangci.yaml	golangci-lint の設定。層の依存の向き（depguard）と、出力を internal/cli に限ること（forbidigo）も検査する
 .goreleaser.yaml	配布物の作り方（goreleaser）。release.yml と qsoku snapshot が使う
 .mcp.json	Claude Code に mtqg と crube（サーバーは1つで、言語は引数 lang）の MCP サーバーをつなぐ設定
-CLAUDE.md	このリポジトリでの Claude Code のルールと、読むべきルールファイルの案内
+CLAUDE.md	Claude Code 向けに AGENTS.md を取り込み、Claude Code だけのこと（設定・フック・MCP・権限）を足す
 LICENSE	MIT ライセンス
 PLAN.md	実装計画と進み具合（日本語）：段階、現在地、保留事項
 README.md	今は、未完成であることの注意書きだけ
@@ -221,3 +216,18 @@ docs/	文書
 		cli_ja.md	コマンド（日本語）
 		schema.md	データ形式。埋め込まれ、.mtqg/SCHEMA.md として書き出される
 		schema_ja.md	データ形式（日本語）
+.agents/	AI 向けのファイル（Agent Skills の置き方）。Codex が読み、.claude/ からリンクする（Codex はここに書けない）
+	skills/	Claude Code と Codex に共通のスキル（本体）
+		mutation-check/	スキル：実装をわざと壊して、テストが気づくか確かめる
+			SKILL.md	スキルの手順
+			spec.txt	プロジェクトの仕様の約束を1つずつ壊す変異の一覧（仕様の言葉で書く。最初は空）
+			mutants/	変異を入れてテストを回す道具（独立した Go モジュール）
+				go.mod	モジュールの定義（このプロジェクトとは別）
+				main.go	構文の変異、または一覧の変異を1つずつ入れ、ファイルを元に戻す
+				main_test.go	道具のテスト
+AGENTS.md	このリポジトリで作業するAI（Claude Code・Codex に共通）のルールの本体と、いつどのルールファイルを読むかの案内
+.codex/	Codex の設定（人間が管理する。.claude/settings.json と同じ扱い）。プロジェクトを信頼したときだけ読まれる
+	config.toml	Codex の MCP サーバー（mtqg・crube）、mtqg の記録者 codex、サンドボックスと承認
+	hooks.json	Codex のフック：開始時と終わる前の mtqg と、apply_patch のあとの共通の .claude/hooks のスクリプト
+	rules/	Codex のコマンドの規則
+		default.rules	Codex が動かしてはいけない（git push など）・先に聞くコマンド。.claude/settings.json と同じ

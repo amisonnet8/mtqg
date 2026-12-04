@@ -1,0 +1,59 @@
+# Codex settings for this repository (managed by people, like .claude/settings.json;
+# AGENTS.md "権限と設定"). Codex reads this file only when the project is trusted.
+
+approval_policy = "on-request"
+# The permission profile below: the workspace, plus the caches the checks write
+# to, and only the hosts .claude/settings.json allows.
+default_permissions = "project"
+
+[features]
+# Needed for the domain list of the profile (experimental in Codex 0.173).
+network_proxy = true
+
+[permissions.project]
+extends = ":workspace"
+
+# The same as allowWrite in .claude/settings.json.
+[permissions.project.filesystem]
+"/home/vscode/.cache/go-build" = "write"
+"/go" = "write"
+"/home/vscode/.cache/trivy" = "write"
+"/home/vscode/.cache/golangci-lint" = "write"
+
+[permissions.project.network]
+enabled = true
+mode = "limited"
+allow_upstream_proxy = false
+allow_local_binding = false
+enable_socks5 = false
+enable_socks5_udp = false
+
+# The same as allowedDomains in .claude/settings.json.
+[permissions.project.network.domains]
+"proxy.golang.org" = "allow"
+"sum.golang.org" = "allow"
+"mirror.gcr.io" = "allow"
+"github.com" = "allow"
+"api.github.com" = "allow"
+
+[shell_environment_policy.set]
+# Codex's sandbox shows an empty, read-only /tmp/.git, so Go mistakes every
+# temporary directory for a git checkout and fails to stamp VCS information
+# (tools/licenses tests: "error obtaining VCS status: exit status 128").
+GOFLAGS = "-buildvcs=false"
+# The author of mtqg records written from Codex's shell (.claude/rules/mtqg-usage.md).
+MTQG_AUTHOR_KIND = "ai"
+MTQG_AUTHOR_NAME = "codex"
+
+[mcp_servers.mtqg]
+command = "mtqg"
+args = ["mcp"]
+
+[mcp_servers.mtqg.env]
+MTQG_AUTHOR_KIND = "ai"
+MTQG_AUTHOR_NAME = "codex"
+
+# One server; the language is the tool argument lang (.claude/rules/crube-usage.md).
+[mcp_servers.crube]
+command = "crube"
+args = ["mcp", "--allow-write"]

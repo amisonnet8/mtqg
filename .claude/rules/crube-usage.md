@@ -6,14 +6,14 @@
 
 | 入口 | 使い方 |
 |---|---|
-| MCP（`.mcp.json`の`crube`） | `find`・`tree`・`ls`・`show`・`status`と、書き込みの`set_description`・`move_description`・`remove_description`。**サーバーは1つ**で、言語は道具の引数`lang`で渡す（日本語は`lang: "ja"`で`.crube/structure_ja.txt`。省くと英語の`.crube/structure.txt`） |
-| CLI（`crube <引数>`） | `crube find …`。日本語は`crube find … --lang ja` |
+| MCP（Claude Codeは`.mcp.json`、Codexは`.codex/config.toml`の`crube`） | `find`・`tree`・`ls`・`show`・`status`と、書き込みの`set_description`・`move_description`・`remove_description`。**サーバーは1つ**で、言語は道具の引数`lang`で渡す（日本語は`lang: "ja"`で`.crube/structure_ja.txt`。省くと英語の`.crube/structure.txt`） |
+| CLI（`crube <引数>`） | `crube find … --lang en`。日本語は`crube find … --lang ja` |
 
 - `crube`は`.devcontainer/postCreate.sh`が`@latest`で入れる（ほかの道具と同じ）。`crube --version`で確かめる
-- MCPのサーバーは`crube mcp --allow-write`で動く（書き込むのは`.crube/`の中だけ）。`.claude/settings.json`の`enabledMcpjsonServers`に`crube`が無いと、MCPは現れない（人間が管理する）。そのときはCLIで進める
+- MCPのサーバーは`crube mcp --allow-write`で動く（書き込むのは`.crube/`の中だけ）。Claude Codeは`.claude/settings.json`の`enabledMcpjsonServers`に`crube`が無いと、Codexはプロジェクトを信頼していないと、MCPは現れない（どちらも人間が管理する）。そのときはCLIで進める
 - 1つの言語だけで足りるプロジェクトなら、使わない言語のファイルと、`.claude/hooks/crube-untracked.sh`の言語の一覧を消し、この文書を直す
 - **言語は、MCP でも CLI でもいつも明示する**（`lang: "en"`・`"ja"`、`--lang en`・`--lang ja`）。省くと、サーバーや手元の環境の`CRUBE_LANG`しだいで、思っていない言語のファイルに書く。`--lang`・`lang`を付ければ`CRUBE_LANG`は使われない
-- `lang`の引数と`--lang`は crube v0.2.0 から。`crube --version`が古ければ入れ直し、MCP は`/mcp`でつなぎ直す
+- `lang`の引数と`--lang`は crube v0.2.0 から。`crube --version`が古ければ入れ直し、MCP はつなぎ直す（Claude Codeは`/mcp`、Codexはセッションを始め直す）
 
 ## 場所を探すとき
 
@@ -28,11 +28,11 @@
 - desc は1行で「何がそこにあるか」。詳しいこと（いつ使うか、ほかとの関係）は detail に書く。長さの上限は crube の文書（https://github.com/amisonnet8/crube/blob/main/docs/reference/file-format.md ）
 - `.crube/`の中は、`Edit`で直接直してもよい（タブのインデントを崩さない）
 - コミットしないものを`.gitignore`に足したら、`.crube/ignore`にも足す（crube は`.gitignore`を読まない）
-- テンプレートから作ったときの説明は、テンプレートのファイルのもの。プロジェクトの中身が決まったら（`CLAUDE.md`の「このプロジェクトについて」など）、ルートや`internal/`・`docs/`の説明も合わせて直す
+- テンプレートから作ったときの説明は、テンプレートのファイルのもの。プロジェクトの中身が決まったら（`AGENTS.md`の「このプロジェクトについて」など）、ルートや`internal/`・`docs/`の説明も合わせて直す
 
 ## 気づくための仕組み
 
-- **`Write`のあと**：フック`.claude/hooks/crube-untracked.sh`が、作ったファイルと、その上のディレクトリのうち説明の無いものを、言語ごとに知らせる（止めはしない）。知らされたら、続けて両方の言語で説明を付ける
+- **ファイルを作ったあと**（Claude Codeの`Write`、Codexの`apply_patch`）：フック`.claude/hooks/crube-untracked.sh`が、作ったファイルと、その上のディレクトリのうち説明の無いものを、言語ごとに知らせる（止めはしない）。知らされたら、続けて両方の言語で説明を付ける
 - **コミットの前**：`crube status --require all --lang en`と`crube status --require all --lang ja`の両方を通す。Bashで作った・動かした・消したもの（`git rm`、ツールが書いたもの）は、フックが見ないので、ここで見つかる
 
 ## 落とし穴

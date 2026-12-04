@@ -1,0 +1,12 @@
+# Commands Codex must not run, or must ask before running (managed by people;
+# AGENTS.md "権限と設定"). The same lists as permissions.deny / ask in
+# .claude/settings.json. Codex reads this only when the project is trusted.
+
+prefix_rule(pattern = ["git", "push"], decision = "forbidden", justification = "People push (AGENTS.md).")
+prefix_rule(pattern = ["gh", "pr", "merge"], decision = "forbidden", justification = "People merge (AGENTS.md).")
+prefix_rule(pattern = ["gh", "release", "create"], decision = "forbidden", justification = "Releases are made by the workflow (.claude/rules/distribution.md).")
+
+prefix_rule(pattern = ["git", "reset", "--hard"], decision = "prompt", justification = "Drops uncommitted work.")
+prefix_rule(pattern = ["git", "clean"], decision = "prompt", justification = "Drops untracked files.")
+prefix_rule(pattern = ["sudo"], decision = "prompt", justification = "Runs as root.")
+prefix_rule(pattern = ["gh", "pr", "create"], decision = "prompt", justification = "Publishes a pull request.")

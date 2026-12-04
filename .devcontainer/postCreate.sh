@@ -24,7 +24,8 @@ fi
 # lsb-release: Adding the Trivy apt repository below.
 # gcc:         qsoku race (CGO_ENABLED=1 go test -race) needs a C compiler.
 #              The container itself runs with CGO_ENABLED=0 (devcontainer.json).
-# jq:          Used by .claude/hooks/build.sh, .claude/hooks/crube-untracked.sh
+# jq:          Used by the hook scripts in .claude/hooks/ (shared by Claude Code
+#              and Codex: build.sh, crube-untracked.sh, changed-paths.sh)
 #              and the allowWrite block below; also for inspecting --json output.
 # ShellCheck:  Static analysis of tracked *.sh and *.bash files (qsoku shellcheck).
 #              Comment lines must not start with the lowercase directive word,
@@ -104,8 +105,8 @@ go install github.com/amisonnet8/qsoku/cmd/qsoku@latest
 go install ./cmd/mtqg
 
 # crube: descriptions of this repository's files and directories in .crube/,
-# used by Claude Code through the crube MCP server of .mcp.json,
-# the CLI and the hook .claude/hooks/crube-untracked.sh
+# used by Claude Code and Codex through the crube MCP server (.mcp.json,
+# .codex/config.toml), the CLI and the hook .claude/hooks/crube-untracked.sh
 # (.claude/rules/crube-usage.md). @latest, like the tools above.
 go install github.com/amisonnet8/crube/cmd/crube@latest
 

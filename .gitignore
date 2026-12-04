@@ -25,6 +25,10 @@
 !/.crube/
 
 # .claude/: only the shared files (settings.local.json stays personal)
+# The skills shared by the AI agents (.agents/skills/, linked from .claude/skills/).
+!/.agents/
+# Codex settings (managed by people, like .claude/settings.json).
+!/.codex/
 !/.claude/
 /.claude/*
 !/.claude/settings.json

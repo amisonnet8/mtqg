@@ -37,13 +37,13 @@ mutants -spec <一覧> [-only <名前の一部>] -- <テストのコマンド>  
 
    ```
    sh -c 'rm -rf "$TMPDIR/mut" && mkdir -p "$TMPDIR/mut/repo" && git ls-files -z --cached --others --exclude-standard | xargs -0 tar -cf - --ignore-failed-read | tar -x -C "$TMPDIR/mut/repo"'
-   go -C .claude/skills/mutation-check/mutants build -o "$TMPDIR/mut/mutants" .
+   go -C .agents/skills/mutation-check/mutants build -o "$TMPDIR/mut/mutants" .
    ```
 
 2. **②仕様の変異を、全テストで回す。** 約束を足した・変えたなら、先に`spec.txt`に足す（仕様の約束1つにつき1行。名前は仕様の言葉で書く。「除外したディレクトリの下も調べる」のように）
 
    ```
-   sh -c 'cd "$TMPDIR/mut/repo" && "$TMPDIR/mut/mutants" -spec .claude/skills/mutation-check/spec.txt -- go test -count=1 ./... > "$TMPDIR/mut/spec.log" 2>&1; grep -v "^killed" "$TMPDIR/mut/spec.log"'
+   sh -c 'cd "$TMPDIR/mut/repo" && "$TMPDIR/mut/mutants" -spec .agents/skills/mutation-check/spec.txt -- go test -count=1 ./... > "$TMPDIR/mut/spec.log" 2>&1; grep -v "^killed" "$TMPDIR/mut/spec.log"'
    ```
 
 3. **①構文の変異を、まずパッケージ自身のテストで回す。** 全ファイルを全テストで回すと遅いので、パッケージのテストで絞ってから、生き残った行だけを全テスト（e2eがあれば、それも含む）で回し直す。CLIの出力の変異は、e2eが捕まえることが多い
@@ -66,7 +66,7 @@ mutants -spec <一覧> [-only <名前の一部>] -- <テストのコマンド>  
 - **整える処理を通して比べると、手前の誤りが隠れる。** 例（crube）：書き出しの`Format`は説明の前後の空白をもう一度除くので、読み込みで空白を残す変異が、`Format`の出力の比較では見えなかった。読み込んだ結果そのものを比べる
 - **`spec.txt`の名前・元の文字列・新しい文字列に、空白で挟んだ`|`（` | `）を書かない。** ` | `は欄の区切りなので、その行は`want name | file | old | new`で読めず、一覧ぜんたいが回らない（終了コード2）。名前では「縦棒」と書く。空白で挟まない`|`（コードの`||`、`"|"`など）は書いてよい
 - 写しの中の`go test`は、作業ツリーと同じビルドキャッシュ（`~/.cache/go-build`）を使う。サンドボックスの書き込み先に入っているので、許可は要らない
-- 道具（`mutants/`）を変えたときは、そのディレクトリで整形・vet・テストを通す：`sh -c 'cd .claude/skills/mutation-check/mutants && gofmt -l . && go vet ./... && go test -count=1 ./...'`
+- 道具（`mutants/`）を変えたときは、そのディレクトリで整形・vet・テストを通す：`sh -c 'cd .agents/skills/mutation-check/mutants && gofmt -l . && go vet ./... && go test -count=1 ./...'`
 
 ## 記録する
 

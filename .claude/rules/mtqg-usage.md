@@ -4,7 +4,7 @@
 
 ## 記録者
 
-`.claude/settings.json`の`env`に`MTQG_AUTHOR_KIND=ai`・`MTQG_AUTHOR_NAME=claude-code`を設定済み（段階4a、`mtqg init --agent claude-code`で配線・2026-09-25）。コマンドの前に明示しなくても、このリポジトリでのmtqgコマンドは記録者`ai`/`claude-code`になる。人間が記録するときだけ、`.claude/settings.json`の値を上書きするよう明示して呼ぶ（例：`MTQG_AUTHOR_KIND=human MTQG_AUTHOR_NAME=amisonnet8 mtqg r add "..."`）。
+AIごとの設定で、記録者を決めてある。Codexは`.codex/config.toml`の`[shell_environment_policy.set]`と`[mcp_servers.mtqg.env]`（`MTQG_AUTHOR_KIND=ai`・`MTQG_AUTHOR_NAME=codex`）。Claude Codeは、`.claude/settings.json`の`env`に`MTQG_AUTHOR_KIND=ai`・`MTQG_AUTHOR_NAME=claude-code`を設定済み（段階4a、`mtqg init --agent claude-code`で配線・2026-09-25）。コマンドの前に明示しなくても、このリポジトリでのmtqgコマンドの記録者は、Claude Codeからは`ai`/`claude-code`、Codexからは`ai`/`codex`になる。人間が記録するときだけ、これらの値を上書きするよう明示して呼ぶ（例：`MTQG_AUTHOR_KIND=human MTQG_AUTHOR_NAME=amisonnet8 mtqg r add "..."`）。
 
 ## 何をどの種類で記録するか
 

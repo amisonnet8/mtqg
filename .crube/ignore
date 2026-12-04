@@ -31,6 +31,8 @@ node_modules/
 !/.devcontainer/
 !/.github/
 !/.mtqg/
+!/.agents/
+!/.codex/
 !/.claude/
 /.claude/*
 !/.claude/settings.json

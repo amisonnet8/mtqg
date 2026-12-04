@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// The speed of writing a note down comes first (CLAUDE.md), and every append
+// The speed of writing a note down comes first (AGENTS.md), and every append
 // reads the whole journal to look for conflict markers. These benchmarks show
 // what that costs on journals of a size a project may reach.
 var benchSizes = []int{10_000, 100_000}

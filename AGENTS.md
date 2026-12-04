@@ -115,7 +115,7 @@
 
 ## Codexで作業するとき
 
-- 配線は`.codex/`にある（人間が管理する）：`config.toml`（mtqg・crubeのMCPサーバー、mtqgの記録者`MTQG_AUTHOR_KIND=ai`・`MTQG_AUTHOR_NAME=codex`、サンドボックスの書き込み先と接続先）、`hooks.json`（上の「フック」）、`rules/`（禁止・確認するコマンド）。**Codexは、人間がこのプロジェクトを信頼したときだけ`.codex/`を読む**
+- 配線は`.codex/`にある（人間が管理する）：`config.toml`（mtqg・crubeのMCPサーバー、シェルでのmtqgの記録者`MTQG_AUTHOR_KIND=ai`・`MTQG_AUTHOR_NAME=codex`（MCP経由の記録者は`ai`/`codex-mcp-client`。`.claude/rules/mtqg-usage.md`「記録者」）、サンドボックスの書き込み先と接続先）、`hooks.json`（上の「フック」）、`rules/`（禁止・確認するコマンド）。**Codexは、人間がこのプロジェクトを信頼したときだけ`.codex/`を読む**
 - **フックは、人間がターミナルのCodexの`/hooks`で中身を信頼するまで動かない**（拡張からは信頼できない。信頼したフックはサンドボックスの外で動く）。コンテナを作るたび、または`.codex/hooks.json`を変えたら、人間がリポジトリのルートで`"$(ls ~/.vscode-server/extensions/openai.chatgpt-*/bin/linux-x86_64/codex | tail -1)" --no-daemon`を起動し、`/hooks`で中身を確かめて信頼する。フックが動いているかは、次で見分ける（ビルドのフックは、成功すると何も返さない）。新しいファイルを作ってもcrubeの知らせが返らないときは、編集のあとのフック（`PostToolUse`）が動いていない。開始時のフック（`SessionStart`）が動けば、セッションの初めに`mtqg context`が届く（`.mtqg/.local/sessions/`のファイルは、入力に`session_id`があるときだけできるので、`context`が届いたかとは別に見る）。設定やフックの信頼を変えたら、Codexを起動し直す（設定は起動したときにだけ読まれる）。動いていなければ、原因と、人間にしてほしいこと（信頼、Codexの版の確認など）を伝える
 - mtqgのフックは、作業中のソースから入れた`mtqg`を呼ぶ（`.claude/rules/mtqg-usage.md`）。古い（`mtqg version`がv1.3.0より前）と動かないので、`go install ./cmd/mtqg`で入れ直す
 - Codexのシェルでは`GOFLAGS=-buildvcs=false`にしてある（Codexのサンドボックスでは`/tmp/.git`が空の読み取り専用に見え、Goが一時ディレクトリをgitのリポジトリと思い込んで失敗するため）

@@ -42,7 +42,7 @@ func TestInitCodex(t *testing.T) {
 		}
 	}
 	gotConfig := readAgentFile(t, h, codexConfigPath)
-	if !strings.HasPrefix(gotConfig, config+"\n\n") || !strings.Contains(gotConfig, "[mcp_servers.mtqg]\ncommand = \"mtqg\"\nargs = [\"mcp\"]") {
+	if gotConfig != config+"\n\n[mcp_servers.mtqg]\ncommand = \"mtqg\"\nargs = [\"mcp\"]\n" {
 		t.Fatalf("unexpected config: %s", gotConfig)
 	}
 	if readAgentFile(t, h, "AGENTS.md") != "Existing instructions\n" {
@@ -59,7 +59,7 @@ func TestInitCodex(t *testing.T) {
 	inline := `"mcp_servers" = { other = { command = "other" } }`
 	put(codexConfigPath, inline)
 	mustRun(h, "init", "--agent", "codex")
-	if got := readAgentFile(t, h, codexConfigPath); !strings.HasPrefix(got, `"mcp_servers" = { mtqg = {`) || !strings.HasSuffix(got, `, other = { command = "other" } }`) {
+	if got := readAgentFile(t, h, codexConfigPath); got != `"mcp_servers" = { mtqg = { command = "mtqg", args = ["mcp"] }, other = { command = "other" } }` {
 		t.Fatalf("inline configuration = %s", got)
 	}
 

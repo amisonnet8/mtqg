@@ -15,13 +15,11 @@ import (
 const codexHooksPath = ".codex/hooks.json"
 const codexConfigPath = ".codex/config.toml"
 
+// No env: mtqg mcp never reads MTQG_AUTHOR_*; the author of its records is the
+// name the MCP client gives (mcp.go).
 const codexMCPConfig = `[mcp_servers.mtqg]
 command = "mtqg"
 args = ["mcp"]
-
-[mcp_servers.mtqg.env]
-MTQG_AUTHOR_KIND = "ai"
-MTQG_AUTHOR_NAME = "codex"
 `
 
 type codexAgentFile struct {
@@ -180,7 +178,7 @@ func addCodexMCP(input []byte) ([]byte, error) {
 	var output bytes.Buffer
 	if offset, inline := codexInlineServers(input); inline {
 		output.Write(input[:offset])
-		output.WriteString(" mtqg = { command = \"mtqg\", args = [\"mcp\"], env = { MTQG_AUTHOR_KIND = \"ai\", MTQG_AUTHOR_NAME = \"codex\" } }")
+		output.WriteString(" mtqg = { command = \"mtqg\", args = [\"mcp\"] }")
 		if len(servers) > 0 {
 			output.WriteByte(',')
 		}

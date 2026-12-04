@@ -36,7 +36,10 @@ docs-examples: (cd //; go test -tags e2e -count=1 -run '^TestDocExamples$' ./e2e
 # -race needs cgo, which the container turns off (.devcontainer/devcontainer.json).
 race: (cd //; CGO_ENABLED=1 go test -race -count=1 ./...)
 
-trivy: (cd //; trivy fs --config trivy.yaml .)
+# --skip-version-check, --disable-telemetry: Trivy otherwise connects to
+# check.trivy.dev, which the sandboxes do not allow; Codex's sandbox stops the
+# scan there (.claude/rules/testing.md).
+trivy: (cd //; trivy fs --config trivy.yaml --skip-version-check --disable-telemetry .)
 
 shellcheck: (cd //; git ls-files '*.sh' '*.bash' | xargs -r shellcheck)
 

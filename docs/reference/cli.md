@@ -298,8 +298,8 @@ and `CLAUDE.md`:
 
 **`--agent codex`** adds command hooks for `SessionStart` and `Stop` in
 `.codex/hooks.json` and a `mcp_servers.mtqg` entry in `.codex/config.toml`.
-The entry runs `mtqg mcp` with `MTQG_AUTHOR_KIND=ai` and
-`MTQG_AUTHOR_NAME=codex`. Existing hooks, settings and an existing mtqg server
+The entry runs `mtqg mcp`; its records carry the name the client gives, not
+`MTQG_AUTHOR_*` (see [MCP server](#mcp-server)). Existing hooks, settings and an existing mtqg server
 are preserved. Repeating the command adds no duplicate commands or server.
 Invalid configuration is reported before either Codex file is written.
 An inline `mcp_servers` table receives an inline entry.

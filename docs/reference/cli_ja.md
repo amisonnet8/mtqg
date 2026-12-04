@@ -244,7 +244,7 @@ Commit it to share the records.
 - `CLAUDE.md`に、`mtqg context`と`.mtqg/SCHEMA.md`を指す1行を、まだ無ければ足す。`CLAUDE.md`が無ければ作る
 - 各ファイルは`Created:`・`Updated:`・`Unchanged:`のいずれかで報告する
 
-**`--agent codex`** は、`.codex/hooks.json` に `SessionStart` と `Stop` のコマンドフック、`.codex/config.toml` に `mcp_servers.mtqg` を足す。MCP サーバーは `MTQG_AUTHOR_KIND=ai`・`MTQG_AUTHOR_NAME=codex` で `mtqg mcp` を起動する。既存のフック・設定・mtqg サーバーは保持し、再実行しても同じコマンドやサーバーを足さない。設定が不正なら、どちらの Codex 設定ファイルも書き込む前に報告する。`AGENTS.md` はそのまま使う。プロジェクトとフックの信頼は Codex が管理する。
+**`--agent codex`** は、`.codex/hooks.json` に `SessionStart` と `Stop` のコマンドフック、`.codex/config.toml` に `mcp_servers.mtqg` を足す。MCP サーバーは `mtqg mcp` を起動する。記録者は、`MTQG_AUTHOR_*` ではなく、クライアントが名乗る名前になる（[MCPサーバー](#mcpサーバー)参照）。既存のフック・設定・mtqg サーバーは保持し、再実行しても同じコマンドやサーバーを足さない。設定が不正なら、どちらの Codex 設定ファイルも書き込む前に報告する。`AGENTS.md` はそのまま使う。プロジェクトとフックの信頼は Codex が管理する。
 
 `mcp_servers` がインラインテーブルなら、その中に同じ形式で追加する。
 

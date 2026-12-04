@@ -111,6 +111,9 @@ func (j *Journal) WriteSession(id string, s Session) error {
 	if err := root.MkdirAll(dir, 0o750); err != nil {
 		return fmt.Errorf("journal: %w", err)
 	}
+	// Kept in UTC like every other time mtqg writes down (.claude/rules/datetime.md);
+	// readers compare instants, so files written with an offset still read the same.
+	s.StartedAt = s.StartedAt.UTC()
 	data, err := jsonv2.Marshal(&s)
 	if err != nil {
 		return fmt.Errorf("journal: %w", err)

@@ -70,6 +70,22 @@ func TestSessionReadWrite(t *testing.T) {
 		}
 	})
 
+	t.Run("the start time is written in UTC", func(t *testing.T) {
+		j := openTestJournal(t)
+		tokyo := time.FixedZone("+09:00", 9*60*60)
+		started := time.Date(2026, 9, 25, 21, 0, 0, 0, tokyo)
+		if err := j.WriteSession("s1", Session{StartedAt: started}); err != nil {
+			t.Fatal(err)
+		}
+		data, err := os.ReadFile(filepath.Join(j.loc.Dir, localName, sessionsDirName, sessionFileName("s1")))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(data), `"started_at":"2026-09-25T12:00:00Z"`) {
+			t.Fatalf("started_at is not in UTC:\n%s", data)
+		}
+	})
+
 	t.Run("a second write replaces the first", func(t *testing.T) {
 		j := openTestJournal(t)
 		if err := j.WriteSession("s1", Session{Head: "first"}); err != nil {
